@@ -5,11 +5,11 @@
 #############################################################################################################
 
 import os, sys, stat
-from utils import State
 from enum import Enum
 import platform
 from dotenv import load_dotenv
-load_dotenv()
+load_dotenv(os.environ.get("GUIDANCE_ENV_FILE") or None)
+from utils import State
 
 # constants to use when sending e-mails using the server admin's email address.
 ADMIN_EMAIL = 'evolseq@tauex.tau.ac.il'
@@ -17,23 +17,16 @@ DEV_EMAIL = 'josefspr@gmail.com'
 SMTP_SERVER = 'mxout.tau.ac.il'
 ADMIN_USER_NAME = 'evolseq'
 ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD')
-SEND_EMAIL_DIR_IBIS = '/guidance/perl/'
+SEND_EMAIL_DIR_IBIS = os.environ['SEND_EMAIL_DIR_IBIS']
 
 OWNER_EMAIL = 'josefspr@gmail.com'
 
 # general variables Ksenia
 script_path = os.path.abspath(__file__)
 Bin = f"{os.path.dirname(script_path)}/script" #path to the script folder
-# Production server paths; a local checkout (e.g. a developer's Mac) falls back to the repository folder.
-_SERVER_ROOT = '/guidance'
-if os.path.isdir(os.path.join(_SERVER_ROOT, 'guidance_server_python')):
-    BIN_DIR = os.path.join(_SERVER_ROOT, 'guidance_server_python')  #main project folder
-    SERVERS_RESULTS_DIR = os.path.join(_SERVER_ROOT, 'results')
-    SERVERS_LOGS_DIR = os.path.join(_SERVER_ROOT, 'results', 'logs')
-else:
-    BIN_DIR = os.path.dirname(Bin)  #main project folder
-    SERVERS_RESULTS_DIR = os.path.join(BIN_DIR, 'results')
-    SERVERS_LOGS_DIR = os.path.join(BIN_DIR, 'logs')
+BIN_DIR = os.environ['BIN_DIR'] #os.path.dirname(Bin)  #main project folder
+SERVERS_RESULTS_DIR = os.environ['SERVERS_RESULTS_DIR'] #os.path.join(BIN_DIR, 'results')
+SERVERS_LOGS_DIR = os.environ['SERVERS_LOGS_DIR'] #os.path.join(BIN_DIR, 'logs')
 
 RELOAD_INTERVAL = 30
 RELOAD_TAGS = f'<META HTTP-EQUIV="REFRESH" CONTENT={RELOAD_INTERVAL}>'
@@ -48,14 +41,14 @@ FAILED_STATUS_TAG = '''<H1 align=center>Pepitope Job Status Page - <font color='
 
 WEBSERVER_NAME_CAPITAL = 'Guidance'
 WEBSERVER_NAME = 'guidance'
-WEBSERVER_URL = 'http://guidance.tau.ac.il' #f'http://{WEBSERVER_NAME}.tau.ac.il'
-WEBSERVER_URL_EXT = 'http://guidance.tau.ac.il'
+WEBSERVER_URL = os.environ['WEBSERVER_URL'] #f'http://{WEBSERVER_NAME}.tau.ac.il'
+WEBSERVER_URL_EXT = os.environ['WEBSERVER_URL_EXT']
 WEBSERVER_OLD_URL = f'http://{WEBSERVER_NAME}-old.tau.ac.il'
 WEBSERVER_TITLE = '<b>Server for a multiple sequence alignment confidence score calculation</b>'
 
 WEBSERVER_RESULTS_DIR = SERVERS_RESULTS_DIR #os.path.join(SERVERS_RESULTS_DIR, 'guidance')
 WEBSERVER_LOGS_DIR = SERVERS_LOGS_DIR #os.path.join(SERVERS_RESULTS_DIR, 'guidance', 'logs')
-WEBSERVER_HTML_DIR = f'/var/www/html/{WEBSERVER_NAME}/ver2'
+WEBSERVER_HTML_DIR = os.environ['WEBSERVER_HTML_DIR']
 
 WEBSERVER_RESULTS_URL = os.path.join(WEBSERVER_URL, 'results')
 WEBSERVER_LOG_URL = os.path.join(WEBSERVER_URL, 'logs')
@@ -83,7 +76,7 @@ MAFFT_OP_DIST_0_25 = os.path.join(SCRIPTS_DIR, 'balibase.mafft_7123_mafft.op2.Di
 MAFFT_EP_DIST_0_25 = os.path.join(SCRIPTS_DIR, 'balibase.mafft_7123_mafft.ep2.Dist20bins.txt')
 HOT_GUIDANCE2_PROGRAM = os.path.join(SCRIPTS_DIR, 'hot_cos_main.py')
 MIDPOINT_ROOTING_R = os.path.join(SCRIPTS_DIR, 'programs', 'MidPoint_Rooting.R')
-MSA_Score_CSS = "http://dev.guidance.tau.ac.il/static/css/MSA_Colored.NEW.EM.css"
+MSA_Score_CSS = f"{WEBSERVER_URL}/static/css/MSA_Colored.NEW.EM.css"
 MidPoint_Rooting_R = os.path.join(SCRIPTS_DIR, 'programs', 'MidPoint_Rooting.R')
 
 if platform.system()=='Darwin': # macOS platform
@@ -108,7 +101,7 @@ MUSCLE = "muscle"
 MAFFT_GUIDANCE = "mafft"
 PRANK_LECS = "prank"
 PRANK = "prank"
-PAGAN_LECS = "/share/apps/pagan-msa/bin/pagan"
+PAGAN_LECS = os.environ['PAGAN_LECS']
 PAGAN = 'pagan'
 RUBY = 'ruby'
 
@@ -119,9 +112,9 @@ RUBY = 'ruby'
 REQUIRED_MODULES = ['miniconda/miniconda3-4.7.12','python/python-3.6.7']
 
 # MOVE AND UPDATE
-EXTERAL_SCRIPTS_PATH = '/home/josefspr/bioseq/bioSequence_scripts_and_constants'
+EXTERAL_SCRIPTS_PATH = os.environ['EXTERAL_SCRIPTS_PATH']
 Q_SUBMITTER_SCRIPT = f'{EXTERAL_SCRIPTS_PATH}/q_submitter_power_flask.py'
-GUIDANCE_RUNNING_JOBS = f'{EXTERAL_SCRIPTS_PATH}/guidance_running_jobs.list'
+GUIDANCE_RUNNING_JOBS = os.environ['GUIDANCE_RUNNING_JOBS']
 JOB_QUEUE_NAME =  'pupkowebr@power9' #'itaym'
 
 
@@ -149,8 +142,8 @@ PROGRESS_BAR_TAG = '''<div class="progress"><div class="progress-bar progress-ba
 MODE_0755 = stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH
 
 DAILY_TEST_SEQUENCE = ">NC_001802.HXB2\nMQPIPIVAIVALVVAIIIAIVVWSIVIIEYRKILRQRKIDRLIDRLIERAEDSGNESEGEISALVEMGVEMGHHAPWDVDDL\n>EF637049.B\nMQSLQIVAIVALVVTAIIAIVVWSIVLIEYRKLLRQRKIDRLIDRIRERAEDSGNESEGDQEELAGLVERGHLAPWDVDDL\n>EF514700.B\nMQPLEILAIVALVVAIILAIVVWTIVFIEYKKILRQRKIDRLIDRIAERAEDSGNESEGDQEELSALVDMGHDAPWVVVDQ\n>DQ056417.C\nMLESIDYRLGVAALLLALIIAIIVWIIAYLEYRKLLRQRRIDKLIKRIRERAEDSGNESEGDIEELSTMVDVEHLRLLDVNNL\n>AY463217.C\nMVDLLAGVDYRVGVGALIIALIIAIIVWIWVYIEYRKLLRQRKIDWLIKRLREREEDSGNESEGDTEELATMVDMGHLRLLDDNNV\n>DQ011165.C\nMLNFLAGVDYRIGVGALIVGLIIAIVVWIIVYLEYRKLVKQRKIDWLIERIRERAEDSGNESEGDTEELATMVDMGHLRLLDAYDL\n>AB254142.C\nMINFAARVDYRVGVAAFTIALIIAIVVWIIVYLELVRQRKIDQLIIRIREREEDSGNESEGDIEELSTMVDMGQLRLLDGNGL\n>AY901969.C\nMVNLLEKVNLFEKVDYRLGVGALLIALVIAIIVWTIAYIEYRKLVRQRKIDWLVKRIRERAEDSGNESDGDTEELSTMVDLGHLRLLDVAEL\n>EU110088.A1\nMNQLQILAIXGLVVALILAIVVWTIVGIEYRKLLRQRRIDRLIKRISERAEDSGNESDGDTEELSQLVEMGNYNLGFDDNL\n>AB253428.A1\nMQLLEICAVVGLVVALIIAIVVWTIVGIEYKKLLKQRKIDRLVDRIRERAEDSGNESDGDREELSLLVDMGDYDLGDDNNL\n>AF457052.A1\nMLSALEICAIAGLVIALIIAIVVWTIVGIEYRRLLKQRKIDRLIERIRERAEDSGNESDGDTEELAALIEMGNYDLGDANDL\n>AF077336.F1\nMSYLLAIGIAALIVALIIAIVVWTIVYIEYKKLVRQRKINKLYKRIRERAEDSGNESEGDAEELAALGEMGPFIPGDINNL\n>DQ168575.G\nMKSLEISAIVGLIVAFIAAIVVWTIVLIEYRKIRKQKRIDKILDRIRERAEDSGNESEGDTEELATLVDMVDFEPWVGDNL\n>AY795907.D\nMQTLEILSIVALVIAAIIAIIVWTIVYIEYRKIRRQRKIDQLIDRIRERAEDSGNESEGDEEELSTLMEMGHAAPWNVADDL\n"
-WRITE_DAILY_TEST_SCRIPT = os.path.join(SCRIPTS_DIR, 'write_daily_test_flask.py')  # server: /guidance/guidance_server_python/script/...
-DAILY_TEST_DIR = os.path.join(_SERVER_ROOT, 'daily_tests') if BIN_DIR.startswith(_SERVER_ROOT + '/') else os.path.join(BIN_DIR, 'daily_tests')
+WRITE_DAILY_TEST_SCRIPT = os.path.join(SCRIPTS_DIR, 'write_daily_test_flask.py')
+DAILY_TEST_DIR = os.environ['DAILY_TEST_DIR']
 
 # from SharedConstants
 class EMAIL_CONSTS:
@@ -188,9 +181,10 @@ NEW_RUNNING_JOBS_NAME = 'NewRunning'
 FINISHED_JOBS_NAME = 'Finished'
 ERROR_JOBS_NAME = 'Error'
 WEIRD_BEHAVIOR_JOB_TO_CHECK = ''
-PATH2SAVE_PROCESS_DICT = r'/var/www/vhosts/dev.guidance.tau.ac.il/httpdocs/SavedObjects/processes.dict'
-PATH2SAVE_WAITING_LIST = r'/var/www/vhosts/dev.guidance.tau.ac.il/httpdocs/SavedObjects/waiting.lst'
-PATH2SAVE_PREVIOUS_DF = r'/var/www/vhosts/dev.guidance.tau.ac.il/httpdocs/SavedObjects/previous_processes.csv'
+SAVED_OBJECTS_DIR = os.environ['SAVED_OBJECTS_DIR']
+PATH2SAVE_PROCESS_DICT = os.path.join(SAVED_OBJECTS_DIR, 'processes.dict')
+PATH2SAVE_WAITING_LIST = os.path.join(SAVED_OBJECTS_DIR, 'waiting.lst')
+PATH2SAVE_PREVIOUS_DF = os.path.join(SAVED_OBJECTS_DIR, 'previous_processes.csv')
 
 # PBS Listener consts
 JOB_RUNNING_TIME_LIMIT_IN_HOURS = 10
@@ -209,7 +203,7 @@ SEPERATOR_FOR_MONITOR_DF = '###'
 # PATH2SAVE_MONITOR_DATA = r'/home/josefspr/results/Guidance'
 
 # KSENIA
-PATH2SAVE_MONITOR_DATA = os.path.join(SERVERS_RESULTS_DIR, 'Guidance')  # server: /guidance/results/Guidance
+PATH2SAVE_MONITOR_DATA = os.environ['PATH2SAVE_MONITOR_DATA'] #f'{BIN_DIR}/results/Guidance'
 
 class UI_CONSTS:
 

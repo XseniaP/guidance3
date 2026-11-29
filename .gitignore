@@ -42,3 +42,4 @@ run_convergence_benchmark.py
 *.egg-info/
 dist/
 build/
+/SavedObjects/
