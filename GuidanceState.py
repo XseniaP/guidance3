@@ -46,12 +46,19 @@ class GuidanceState:
                 var['SeqsFile_Codons'] = 'Seqs.Orig_DNA.fas' #generic fixed name for the DNA CODONS sequence file. the user file will be copied to this file.
                 var['dataset'] = 'MSA'
                 job_logger.info('testing2')
-                job_logger.info(f'form[input_type] = {form["input_type"]}')
-                #if dict_file_defined_not_empty('userMSA_File', files): 
+                # A job redirected from the MAFFT server (index_FromMAFFT.php) has no input-type menu: its form carries
+                # MAFFT's alignment and arguments only. Without --seed that alignment is evaluated as the user's MSA;
+                # with --seed the core sequences are fetched from MAFFT and realigned, i.e. sequences.
+                input_type = form.get('input_type', '')
+                if not input_type and dict_key_defined_not_empty('BACK_FROM_MAFFT', form):
+                    input_type = 'seq' if 'seed' in form.get('MAFFT_PARAM', '') else 'msa'
+                    job_logger.info(f'redirected from MAFFT: input_type set to {input_type}')
+                job_logger.info(f'form[input_type] = {input_type}')
+                #if dict_file_defined_not_empty('userMSA_File', files):
                 if dict_key_defined_not_empty('BACK_FROM_MAFFT', form):
                     var['Alignment_File'] = 'UserMSA'
                 # else:
-                elif form['input_type'] in ('msa', 'msa_set'):
+                elif input_type in ('msa', 'msa_set'):
                     # assign alignment file if uploaded msa (msa_set: the job replaces it with the best MSA of the set)
                     var['Alignment_File'] = f"{var['dataset']}.aln"
                 else:
@@ -77,17 +84,28 @@ class GuidanceState:
                 else:
                     self.form['Redirect_From_MAFFT'] = '0'
 
+                self.form['input_type'] = input_type
                 if self.form['input_type'] in ('msa', 'msa_set'):
                     self.form['userMSA_File'] = var['Alignment_File']
 
-                if self.form['GENCODE'] != "":
+                if self.form.get('GENCODE', '') != "":  # not on the MAFFT-redirect form
                     self.form['CodonTable'] = self.form['GENCODE']
                 
                 self.files = files
                 self.var = var
                 
-            except:
-            
+            except Exception:
+                # write the real cause (and where the request came from) into the job log before the generic error
+                jl = get_job_logger(jobId)
+                if jl is not None:
+                    try:
+                        from flask import request as _rq, has_request_context
+                        if has_request_context():
+                            jl.error(f'request {_rq.method} {_rq.path} from {_rq.remote_addr}, '
+                                     f'user agent {_rq.headers.get("User-Agent", "")!r}, form keys {sorted(form.keys())}')
+                    except Exception:
+                        pass
+                    jl.exception('GuidanceState.__init__ failed')
                 raise Exception ('GuidanceState.__init__ failed', 'system')
             
         else:
